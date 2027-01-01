@@ -1,4 +1,4 @@
-.PHONY: run run-minimal test vet fmt check build build-all clean
+.PHONY: run run-minimal test vet fmt check build build-all build-server clean
 
 GO ?= go
 
@@ -42,5 +42,9 @@ build-all:
 			-o dist/snappy-demo-$$1-$$2$$ext ./examples/demo || exit 1; \
 	done
 
+## Build the hosted server binary (Vercel entrypoint cmd/server) into ./server
+build-server:
+	CGO_ENABLED=0 $(GO) build -trimpath -o server ./cmd/server
+
 clean:
-	rm -rf bin dist
+	rm -rf bin dist server

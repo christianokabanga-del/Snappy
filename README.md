@@ -273,6 +273,47 @@ framework: point your OS packager of choice at the binary. Because
 there's no CGO in the default configuration, the cross-build above
 needs nothing but Go.
 
+## Deploying to Vercel
+
+The demo app doubles as a hosted web app. [`cmd/server/main.go`](cmd/server/main.go)
+is a plain HTTP-server entrypoint (listen on `$PORT`, no browser window),
+and [`vercel.json`](vercel.json) selects Vercel's **Go framework preset**
+and builds it:
+
+```json
+{
+  "framework": "go",
+  "buildCommand": "go build -trimpath -o server ./cmd/server"
+}
+```
+
+**Deploy it:** merge/deploy from a Vercel project rooted at this repo —
+in the Vercel dashboard choose *Add New → Project*, import
+`christianokabanga-del/Snappy`, and deploy (no settings or environment
+variables needed; Vercel detects `go.mod` + `cmd/server/main.go`). Or,
+from a signed-in checkout, run:
+
+```bash
+vercel --prod   # build & deploy cmd/server
+```
+
+The same binary runs anywhere a Go HTTP server does:
+
+```bash
+PORT=8080 go run ./cmd/server   # or: make build-server && ./server
+```
+
+To host *your* app instead of the demo, replace
+`examples/demo/app` in `cmd/server/main.go` with your own
+`snappy.New(...)` and the same `WithAddr(":"+os.Getenv("PORT"))` +
+`WithOpenBrowser(false)` wiring.
+
+Two hosted-mode notes: demo state (counter/note) is in-memory and
+resets on cold starts — swap it for a database in a real app; and the
+SSE event stream (`/__snappy/events`) is best-effort behind the
+platform's proxy (it reconnects automatically; actions and API
+routes are unaffected).
+
 ## Project layout
 
 ```
@@ -290,6 +331,9 @@ signals_*.go    SIGINT/SIGTERM wiring (unix / windows)
 examples/
   minimal/      20-line app: SimplePages + a JSON endpoint
   demo/         Starter app: templates, actions, events, menus, API
+                (app definition in demo/app, shared with cmd/server)
+cmd/server/     Hosted HTTP-server entrypoint (Vercel: listens on $PORT)
+vercel.json     Vercel Go preset + build command for cmd/server
 snappy_test.go  Test suite (handler, bridge, events, lifecycle, units)
 ```
 
