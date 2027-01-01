@@ -7,6 +7,14 @@ All notable changes to Snappy are documented here. The format follows
 
 ### Added
 
+- Vercel deployment for the demo app: `vercel.json` selecting the Go
+  framework preset, and `cmd/server/main.go` — a hosted-server
+  entrypoint that listens on `$PORT` with no browser window. The demo
+  app moved into `examples/demo/app` (`app.New(...)`) so both the
+  desktop example and the hosted server share one definition.
+
+### Added
+
 - Initial framework release:
   - `snappy.New` app definition with functional options and sensible
     defaults (title, size, listen address, browser handling).
