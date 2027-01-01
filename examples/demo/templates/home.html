@@ -1,0 +1,72 @@
+{{template "layout" .}}
+{{define "content"}}
+<h1>Welcome to Snappy</h1>
+<p class="lead">A desktop-style app with a Go backend and a web UI, in one
+binary, on every platform. This page is a template fragment rendered inside
+the framework shell — change it in <code>examples/demo/templates/home.html</code>.</p>
+
+<div class="grid">
+  <div class="card">
+    <h2>Go ↔ JavaScript bridge</h2>
+    <p class="muted">Buttons on this page call Go actions with
+      <code>snappy.invoke()</code>. Try it:</p>
+    <div class="big-number" id="counter">{{.Data.Count}}</div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn btn-primary" onclick="increment()">Increment</button>
+      <button class="btn" onclick="resetCounter()">Reset</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Server-sent events</h2>
+    <p class="muted">The Go action <code>demo.notify</code> broadcasts an event;
+      the shell turns <code>toast</code> events into notifications.</p>
+    <button class="btn" onclick="notify()">Send a notification</button>
+  </div>
+  <div class="card">
+    <h2>Where to look</h2>
+    <ul>
+      <li><a href="/settings">Settings</a> — forms &amp; theme</li>
+      <li><a href="/api/info">/api/info</a> — plain JSON API route</li>
+      <li>Menus above — routes, actions &amp; shortcuts</li>
+    </ul>
+  </div>
+</div>
+
+<h2>How this page is wired</h2>
+<pre>app := snappy.New(
+    snappy.WithTitle("Snappy Demo"),
+    snappy.WithAssets(assets),             // embed.FS with templates/
+    snappy.WithRoutes(
+        snappy.Route{Pattern: "GET /", Title: "Home", Nav: true,
+            Template: "home.html",
+            Handler: func(c *snappy.Ctx) error {
+                return c.Render(200, homeData{Count: counter})
+            }},
+        snappy.API("GET /api/info", ...),
+    ),
+    snappy.WithAction("demo.increment", func(c *snappy.ActionCtx) (any, error) {
+        counter++
+        return map[string]any{"count": counter}, nil
+    }),
+)</pre>
+
+<script>
+function increment() {
+  snappy.invoke("demo.increment").then(function (r) {
+    document.getElementById("counter").textContent = r.count;
+  });
+}
+function resetCounter() {
+  snappy.invoke("demo.reset").then(function (r) {
+    document.getElementById("counter").textContent = r.count;
+  });
+}
+function notify() {
+  snappy.invoke("demo.notify");
+}
+snappy.on("counter.changed", function (data) {
+  var el = document.getElementById("counter");
+  if (el && data) el.textContent = data.count;
+});
+</script>
+{{end}}

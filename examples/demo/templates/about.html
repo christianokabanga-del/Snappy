@@ -1,0 +1,22 @@
+{{template "layout" .}}
+{{define "content"}}
+<h1>About Snappy Demo</h1>
+<p class="lead">A starter application built on the Snappy framework: define
+routes, menus and actions in Go, and present them in a web UI shell that
+runs the same way on Linux, macOS and Windows.</p>
+
+<div class="card">
+  <table>
+    <tr><th>Application</th><td>{{.AppTitle}} v{{.Version}}</td></tr>
+    <tr><th>Framework</th><td>Snappy {{.Version}}</td></tr>
+    <tr><th>Go</th><td>{{.GoVersion}}</td></tr>
+    <tr><th>Platform</th><td>{{.OS}}/{{.Arch}}</td></tr>
+    <tr><th>Window</th><td>BrowserWindow (default) — see the README for native drivers</td></tr>
+  </table>
+</div>
+
+<p>Extend this app by editing <code>examples/demo/main.go</code>: add a
+template under <code>templates/</code> and a route pointing at it, or a
+<code>SimplePage</code> for quick pages. Everything else — shell, menus,
+bridge, events — comes with the framework.</p>
+{{end}}

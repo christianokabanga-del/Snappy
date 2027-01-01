@@ -1,0 +1,47 @@
+{{template "layout" .}}
+{{define "content"}}
+<h1>Settings</h1>
+<p class="lead">A page with a form that round-trips to Go. Submitting saves the
+note in app state and broadcasts <code>note.saved</code> — open this page in
+two windows and watch the toast arrive in both.</p>
+
+<div class="card">
+  <h2>Appearance</h2>
+  <div class="row">
+    <button class="btn" onclick="snappy.setTheme('light')">Light</button>
+    <button class="btn" onclick="snappy.setTheme('dark')">Dark</button>
+    <button class="btn" onclick="snappy.invoke('app.theme.toggle')">Toggle</button>
+  </div>
+  <p class="muted">Theme lives in <code>localStorage</code>; your
+    <code>data-theme</code> attribute drives the CSS variables in the shell.</p>
+</div>
+
+<div class="card">
+  <h2>Note (saved by a Go action)</h2>
+  <label for="note">Note text</label>
+  <input type="text" id="note" size="42" value="{{.Data.Note}}" placeholder="Type something…">
+  <div class="row" style="margin-top:12px">
+    <button class="btn btn-primary" onclick="saveNote()">Save via Go</button>
+    <span class="muted" id="saved"></span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>About this wiring</h2>
+  <p><code>saveNote()</code> calls <code>snappy.invoke("demo.saveNote", {note})</code>.
+  The Go action decodes the payload, updates state, emits a
+  <code>note.saved</code> event, and returns the saved value.</p>
+</div>
+
+<script>
+function saveNote() {
+  var note = document.getElementById("note").value;
+  snappy.invoke("demo.saveNote", { note: note }).then(function (r) {
+    document.getElementById("saved").textContent = "Saved: “" + r.note + "”";
+  });
+}
+snappy.on("note.saved", function (data) {
+  if (data) document.getElementById("saved").textContent = "Saved elsewhere: “" + data.note + "”";
+});
+</script>
+{{end}}
